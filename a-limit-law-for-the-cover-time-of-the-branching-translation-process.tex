@@ -1,0 +1,718 @@
+\documentclass[11pt]{article}
+\pdfgentounicode=1
+\input{glyphtounicode}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usepackage{needspace}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\emergencystretch=1.5em
+\numberwithin{equation}{section}
+\AddToHook{env/theorem/before}{\Needspace*{7\baselineskip}}
+\AddToHook{env/lemma/before}{\Needspace*{7\baselineskip}}
+\AddToHook{env/corollary/before}{\Needspace*{5\baselineskip}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Qd}{\{0,1\}^d}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\given}{\,\vert\,}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title{A limit law for the cover time of the branching translation process on the hypercube}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia (BRAG Research Partnership).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Durrett's branching translation process on $\{0,1\}^d$ every particle stays where it is born and gives birth at each neighboring vertex at rate one. Let $T_d$ be the first time at which every vertex is occupied, starting from one particle. We prove that $d\,(T_d-\log(1+\sqrt2))-\frac1{\sqrt2}\log\log d$ converges in total variation, with exponential tail bounds uniform in $d$ and convergence of all moments. The limit is an explicit functional of a Yule tree. It is governed by the particle $a$ that minimizes the normalized sum of $(\sqrt2)^{\operatorname{dist}(a,v)}$ over all particles $v$. The last vertex to be covered lies, with probability tending to one, at Hamming distance three from the antipode of the position of that particle. On the finer scale $1/(d\log d)$ the number of uncovered vertices is asymptotically Poisson, and the remaining fluctuation of $T_d$ is Gumbel and independent of the tree. In particular the two-term asymptotic that Zhang proved for the branching random walk with splitting rate one, and expected for this process, holds here.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 60J80; Secondary 60K35, 60F05.
+
+\noindent\textit{Keywords.} Branching translation process, cover time, hypercube, Yule tree, Poisson approximation, Gumbel law.
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The process and the question}
+\leavevmode\phantomsection\label{nt:cube}For an integer $d\ge1$, two vertices of $\Qd$ are neighbors when they differ in one coordinate, and $\dist$ denotes Hamming distance. The branching translation process starts with one particle at the origin. A particle never moves and never dies. It gives birth at each neighboring vertex according to a rate-one Poisson process, all these processes being independent, and every new particle follows the same rule. \leavevmode\phantomsection\label{nt:Td}Let $T_d$ be the first time at which every vertex of $\Qd$ holds a particle. All logarithms are natural, and throughout
+\begin{equation}\label{eq:const}
+ R=\sqrt2,\qquad \theta=\log(1+\sqrt2),\qquad H=\max_{j\ge0}\frac{j}{R^j}=\frac3{R^3}=\frac{3}{2\sqrt2}.
+\end{equation}
+The maximum in \eqref{eq:const} is over integers and is attained only at $j=3$, because the ratio of consecutive terms is $(1+1/j)/R$, which exceeds one for $j\le2$ and is less than one for $j\ge3$ (\cref{fig:H}). Note that $\sinh\theta=1$ and $\coth\theta=R$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=3.1cm,every node/.style={font=\small}]
+\draw[->] (-0.4,0)--(9.2,0) node[right] {$j$};
+\draw[->] (-0.4,0)--(-0.4,1.27) node[above] {$j/R^j$};
+\foreach \j/\y in {1/0.7071,2/1,3/1.0607,4/1,5/0.8839,6/0.75,7/0.6187,8/0.5}
+ {\draw[line width=1.1pt] (\j,0)--(\j,\y); \fill (\j,\y) circle (2.2pt);}
+\fill (0,0) circle (2.2pt);
+\foreach \j in {0,...,8} \node[below] at (\j,-0.02) {$\j$};
+\draw[dashed] (-0.4,1.0607)--(8.8,1.0607) node[above left] {$H=3/(2\sqrt2)\approx1.061$};
+\foreach \y in {0.5,1} \draw (-0.47,\y)--(-0.33,\y) node[left=5pt] {$\y$};
+\end{tikzpicture}
+\caption{The quantity $j/R^j$ for $R=\sqrt2$. There are of order $d^j$ vertices at distance $j$ from a given antipode, and each step from the antipode multiplies the mean by about $R$. The maximum at $j=3$ decides which vertices are covered last. The values at $j=2$ and $j=4$ are both $1$.}
+\label{fig:H}
+\end{figure}
+
+The process was introduced by Durrett and is described by Fill and Pemantle~\cite[Section~5]{FP}, who used it to bound first-passage percolation on the hypercube from below: the set of vertices reached in Richardson's growth model is dominated by the set of occupied vertices here. Durrett's theorem \cite[Theorem~5.3]{FP} says that the time at which the antipode of the origin is first occupied converges to $\theta$ in probability. Martinsson~\cite[Theorem~1.1]{Martinsson} compared Richardson's model with a subprocess of the branching translation process and proved that the antipodal first-passage time in Richardson's model also tends to $\theta$, with an error of order $1/d$. Kistler and Schertzer~\cite{KS} described the paths that realize this passage time.
+
+Zhang~\cite{Zhang} studied a different particle system on the same graph, a branching random walk in which particles jump at rate one and split at a fixed rate in $(0,1]$. When the splitting rate is one, his Theorem~1.2 gives, in our time scale,
+\begin{equation}\label{eq:zhang}
+ \theta+\frac{\log\log d}{\sqrt2\,d}+O_{\Prob}(1/d)
+\end{equation}
+for the cover time. At corresponding times this walk and the branching translation process have the same expected number of particles at each vertex, and Zhang writes in~\cite[Section~1.2]{Zhang} that he expects his techniques to extend to the branching translation process and to give the same asymptotic there. We prove this, and identify the limiting distribution.
+
+\subsection{Results}
+\leavevmode\phantomsection\label{nt:tree}The limit is described by a tree that does not depend on $d$. Rescale time by $d$, so that every particle gives birth at total rate one. The genealogical tree is then a Yule tree: it has a root present at time zero, and each particle present produces children at rate one, forever. Write $\V_s$ for the set of particles present at rescaled time $s$ and $\dist_{\rm tree}(a,v)$ for the number of parent-child edges between two particles. For a particle $a$ put
+\begin{equation}\label{eq:Ba}
+ B(a)=\lim_{s\to\infty}\ee^{-Rs}\sum_{v\in\V_s}R^{\dist_{\rm tree}(a,v)},\qquad B=\min_a B(a),
+\end{equation}
+where $a$ ranges over all particles ever born. We show in \cref{lem:tree,lem:path} that almost surely all these limits exist, that $0<B<\infty$, and that the minimum is attained at exactly one particle, which we call $a_*$.
+
+\begin{theorem}\label{thm:cover}
+As $d\to\infty$,
+\begin{equation}\label{eq:law}
+ d\,(T_d-\theta)-\frac{1}{\sqrt2}\log\log d\ \xrightarrow{\ \mathrm{law}\ }\ X=\frac1{\sqrt2}\log\frac{3}{2\sqrt2\,B}.
+\end{equation}
+The law of $X$ is absolutely continuous.
+\end{theorem}
+
+In particular the sequence on the left is tight, so \eqref{eq:zhang} holds for the cover time of the branching translation process. \leavevmode\phantomsection\label{nt:Yd}Write
+\[
+ Y_d=d\,(T_d-\theta)-R^{-1}\log\log d\qquad(d\ge2).
+\]
+
+\leavevmode\phantomsection\label{nt:C}Here and below $C$ and $c$ are positive constants whose values may change from one line to the next.
+
+\begin{theorem}\label{thm:tails}
+The laws of $Y_d$ converge to the law of $X$ in total variation. There are constants $C<\infty$ and $c_d\in(0,C]$, with $c_d$ convergent to a positive limit $c_\infty$, such that for all $d\ge2$ and $u\ge0$
+\begin{equation}\label{eq:tails}
+ \Prob(Y_d\le-u)\le C\ee^{-Ru},\qquad 0\le c_d\ee^{-u}-\Prob(Y_d>u)\le C\ee^{-2u}.
+\end{equation}
+Every positive absolute moment of $Y_d$ converges to that of $X$. \leavevmode\phantomsection\label{nt:nu}For $\nu\ge0$, $\sup_{d\ge2}\E\ee^{\nu|Y_d|}<\infty$ holds exactly when $\nu<1$.
+\end{theorem}
+
+The right tail in \eqref{eq:tails} comes from the waiting time for the first birth, which is exponential of mean one in the rescaled time.
+
+The randomness in $X$ is created in the first few units of rescaled time. Once the early tree is fixed, the last vertices are covered in a much shorter window. We use the common tree for all $d$, with birth directions drawn independently for each $d$.
+
+\begin{theorem}\label{thm:fine}
+On the common tree,
+\[
+ \bigl(X,\ 3R\,\log d\,(Y_d-X)+\log6\bigr)\ \xrightarrow{\ \mathrm{law}\ }\ (X,G),\qquad \Prob(G\le z)=\exp(-\ee^{-z}),
+\]
+where $G$ is independent of $X$.
+\end{theorem}
+
+\begin{corollary}\label{cor:last}
+With probability tending to one as $d\to\infty$, the last vertex of $\Qd$ to be occupied lies at Hamming distance exactly three from the antipode of the position of $a_*$.
+\end{corollary}
+
+\subsection{Where the limit comes from}
+\leavevmode\phantomsection\label{nt:time}The expected number of particles at a vertex $y$ at time $t$ is $(\sinh t)^{\dist(0,y)}(\cosh t)^{d-\dist(0,y)}$, so the antipode of the origin has the smallest mean and each step away from the antipode multiplies the mean by $\coth t\approx R$. At time $\theta+(R^{-1}\log\log d+x)/d$ the mean at a vertex at distance $j$ from the antipode is asymptotic to $\ee^{Rx}R^j\log d$. If counts were Poisson with these means, there would be about $d^{\,j-\ee^{Rx}R^j}$ empty vertices at distance $j$ from the antipode, up to a constant factor, and covering would require $\ee^{Rx}\ge j/R^j$ for every $j$. This accounts for the constant $H$ and for the distance three.
+
+The counts are not Poisson, since all particles descend from a few early ones. An early particle $v$ whose position differs from that of another early particle $a$ in $\dist_{\rm tree}(a,v)$ coordinates is closer to the antipode of $a$ by that many steps than $a$ is, and its contribution to the mean there is larger by the factor $R^{\dist_{\rm tree}(a,v)}$. The antipode of $a$ is therefore served by the early population with weight $B(a)$ in the limit, and the hardest region of the cube is around the antipode of the particle for which $B(a)$ is smallest. \Cref{fig:tree} shows a small example in which the root is not the best choice. The first birth alone moves the minimum away from the root with probability at least one half (\cref{rem:first}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92,every node/.style={font=\small},
+ v/.style={circle,draw=black,inner sep=1.6pt,minimum size=15pt},
+ w/.style={circle,draw=black,very thick,double,inner sep=1.6pt,minimum size=15pt}]
+\begin{scope}
+\node[w] (r) at (0,0) {0};
+\node[v] (a) at (-1.6,-1.1) {1}; \node[v] (b) at (0.3,-1.1) {1}; \node[v] (c) at (1.6,-1.1) {1};
+\node[v] (e) at (-2.4,-2.2) {2}; \node[v] (f) at (-0.9,-2.2) {2}; \node[v] (g) at (0.3,-2.2) {2};
+\node[v] (h) at (-3.0,-3.3) {3}; \node[v] (k) at (-1.8,-3.3) {3};
+\draw (r)--(a) (r)--(b) (r)--(c) (a)--(e) (a)--(f) (b)--(g) (e)--(h) (e)--(k);
+\node at (-0.7,-4.1) {root chosen: sum $16.90$};
+\end{scope}
+\begin{scope}[xshift=7.4cm]
+\node[v] (r) at (0,0) {1};
+\node[w] (a) at (-1.6,-1.1) {0}; \node[v] (b) at (0.3,-1.1) {2}; \node[v] (c) at (1.6,-1.1) {2};
+\node[v] (e) at (-2.4,-2.2) {1}; \node[v] (f) at (-0.9,-2.2) {1}; \node[v] (g) at (0.3,-2.2) {3};
+\node[v] (h) at (-3.0,-3.3) {2}; \node[v] (k) at (-1.8,-3.3) {2};
+\draw[line width=1.6pt] (r)--(a);
+\draw (r)--(b) (r)--(c) (a)--(e) (a)--(f) (b)--(g) (e)--(h) (e)--(k);
+\node at (-0.7,-4.1) {child chosen: sum $16.07$};
+\end{scope}
+\end{tikzpicture}
+\caption{One tree with nine particles and two choices of $a$ (double circle). Each particle $v$ carries the number $\dist_{\rm tree}(a,v)$, and the sum is $\sum_v(\sqrt2)^{\dist_{\rm tree}(a,v)}$. The thick edge is the birth that separates the two choices. Choosing the child gives the smaller sum, so the antipode of the child is harder to reach than the antipode of the root.}
+\label{fig:tree}
+\end{figure}
+
+A first-moment calculation without conditioning would give the wrong picture. For $d\ge3$, with probability $(\log d)^{-2}$ the first birth occurs after rescaled time $2\log\log d$. On that event the mean at a vertex at distance one from the antipode is asymptotic to $R\,\ee^{Rx}(\log d)^{1-2R}=o(1)$ at the time considered above, so the expected number of empty vertices is at least $(1-o(1))\,d/(\log d)^2$ although the cube is typically nearly covered. The proofs therefore condition on the tree up to rescaled time $\frac15\log d$.
+
+\subsection{Method and related work}
+The two ingredients taken from Zhang~\cite[Section~4]{Zhang} are the weighting of the early population and the second-moment argument for empty vertices. Zhang's lower bound uses the neighbors of the antipode. Any fixed positive distance gives the same term of order $(\log\log d)/d$, and only the term of order $1/d$ distinguishes them; here the maximum in \eqref{eq:const} selects distance three. Zhang attributes the idea of weighting particles by their chance of hitting the target to~\cite[Appendix~D.2]{BZa}. Three points are specific to the present process. A birth changes one coordinate of the child and leaves the parent in place, so the weights live on the tree and not only on the population at a given time. The hitting estimate for one family (\cref{lem:hit}) has an error $O(m^2+m/d)$, where $m$ is the mean, and follows from a convexity property of the two-point function. The early births enter the limit through a minimization over finite sets of births, which we solve in \cref{lem:path}.
+
+The unweighted sum $\ee^{-Rs}\sum_vR^{l_v}$, where $l_v$ is the generation of $v$, is one of the additive martingales of the Yule process. The analogous martingales of the binary Yule tree and their use for tree profiles are treated by Chauvin, Klein, Marckert and Rouault~\cite{CKMR}. Limits given by a random shift determined by the early genealogy together with a Gumbel or Poisson part are familiar for extremes of branching random walks, see A\"{\i}d\'ekon~\cite{Aidekon}, and occur for oriented first-passage percolation on the hypercube in Kistler, Schertzer and Schmidt~\cite{KSS}. In the present problem the fluctuation of the last covering time around the random shift has order $1/\log d$ relative to that of the shift, so the two parts separate.
+
+For simple random walk on the hypercube the limiting distribution of the cover time was derived by Matthews~\cite{Matthews}, and Cooper, Frieze and Pegden~\cite{CFP} treat random subgraphs of the hypercube. For branching random walks, Balelli, Mili\v{s}i\'c and Wainrib~\cite{BMW} showed that a discrete-time walk whose steps may change several coordinates occupies a fixed positive fraction of the vertices of the hypercube, up to one half, after a time linear in the dimension, Blanchet and Zhang~\cite{BZa} showed that the cover time of the hypercube is of linear order in the dimension, and Roberts~\cite{Roberts} determined the cover time of large balls in regular trees to second order. First-passage times on the hypercube in a random environment are studied in~\cite{BZb}. Falgas-Ravry, Larsson and Markstr\"om~\cite{FLM} study concentration of covering times for general random coupons. The covering time of Richardson's model on the hypercube is of a different size: it is at least $\frac12\log(2+\sqrt5)+\log2-o(1)>\theta$ by Fill and Pemantle~\cite[Theorem~6.4]{FP}.
+
+\Cref{sec:hit} contains the estimates for one family. \Cref{sec:tree} treats the weights on the birth tree. \Cref{sec:vac} converts them to vacancy probabilities, and \cref{sec:proof} proves \cref{thm:cover}. \Cref{sec:tails,sec:fine} contain the proofs of \cref{thm:tails,thm:fine} and \cref{cor:last}. \Cref{sec:num} illustrates the limit law.
+
+\section{One family}\label{sec:hit}
+\leavevmode\phantomsection\label{nt:P}Let $A$ be the adjacency matrix of the cube and $P_t=\exp(tA)$. \leavevmode\phantomsection\label{nt:Z}Write $Z_t(y)$ for the number of particles at $y$ at time $t$, and $\Prob_o,\E_o$ when the initial particle is at $o$. The mean solves the linear equation with generator $A$, and coordinate flips commute, so for $h=\dist(o,y)$
+\begin{equation}\label{eq:mean}
+ m_y=P_t(o,y)=\E_oZ_t(y)=(\sinh t)^h(\cosh t)^{d-h}.
+\end{equation}
+\leavevmode\phantomsection\label{nt:npop}The total population is a pure birth process with rate $dn$ at size $n$. It does not explode and has finite moments at each time.
+
+\begin{lemma}\label{lem:hit}
+There are absolute constants $c,C>0$ with the following property. Let $4/5\le t\le1$ and let $D$ be a set of one or two vertices, at distance at most six from each other in the second case. Put $m=\sum_{y\in D}m_y$ and $p=\Prob_o(\sum_{y\in D}Z_t(y)>0)$. Then
+\begin{equation}\label{eq:hit}
+ 0\le m-p\le C\,(m^2+m/d),\qquad p\ge c\min(m,1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{A backward equation.} Fix $b\in[0,1]$ and mark each particle present at the terminal time independently with probability $b$. \leavevmode\phantomsection\label{nt:one}Let $q_u(o)$ be the probability that a marked particle is in $D$ at time $u$ when the process starts from $o$, and let $f_u=P_u\one_D$. A birth at $o'$ starts an independent family, which succeeds with probability $q_u(o')$ and matters only if the original one fails. Considering the births in a short initial interval gives
+\[
+ q_u'=(1-q_u)\,Aq_u,\qquad q_0=b\,\one_D,
+\]
+with pointwise products. By the union bound $q_u\le bf_u$. Variation of constants and nonnegativity of all terms give
+\begin{equation}\label{eq:duhamel}
+ 0\le bm-q_t(o)=\int_0^tP_{t-u}(q_u\,Aq_u)(o)\dd u\le b^2\int_0^tP_{t-u}(f_u\,Af_u)(o)\dd u .
+\end{equation}
+
+\emph{The two-point function.} \leavevmode\phantomsection\label{nt:K}For $y,z\in D$ let $f_{u,y}=P_u\one_{\{y\}}$ and
+\[
+ K_{yz}(v,u)=P_v(f_{u,y}f_{u,z})(o).
+\]
+Since $\partial_uf_{u,y}=Af_{u,y}$, twice the last integrand in \eqref{eq:duhamel} equals the sum over ordered pairs $y,z\in D$ of $\partial_uK_{yz}(v,u)$ at $v=t-u$, with $v$ held fixed in the differentiation. The function $K_{yz}$ is a product over coordinates. In a coordinate where $y$ and $z$ agree the factor is $F_+$ if $o$ agrees with them and $F_-$ if not, and where $y$ and $z$ differ it is $G_0$, with
+\[
+ F_\pm(v,u)=\tfrac12\bigl(\ee^v\cosh(2u)\pm\ee^{-v}\bigr),\qquad G_0(v,u)=\tfrac12\ee^v\sinh(2u).
+\]
+These are obtained by summing over the value of the intermediate bit; for example $F_+=\cosh v\cosh^2u+\sinh v\sinh^2u$. The Cauchy--Schwarz inequality for the same sum gives $G_0\le\sqrt{F_+F_-}$.
+
+\emph{Convexity.} Along $v=t-u$,
+\[
+ F_\pm(t-u,u)=\tfrac14\bigl((\ee^t\pm2\ee^{-t})\ee^u+\ee^{t-3u}\bigr).
+\]
+The coefficients are positive because $4/5>\frac12\log2$. \leavevmode\phantomsection\label{nt:alw}For positive $\alpha_1,\alpha_2$ the second derivative of $\log(\alpha_1\ee^u+\alpha_2\ee^{-3u})$ is $16\,w(1-w)$, where $w$ is the share of the first term in the sum. On the compact region $4/5\le t\le1$, $0\le u\le t$ the functions $F_\pm(t-u,u)$ are therefore bounded away from zero and their logarithms have second derivatives bounded below by a positive constant. \leavevmode\phantomsection\label{nt:gam}The product over all $d$ coordinates gives a constant $\gamma>0$ such that $\log K_{yy}(t-u,u)-\gamma du^2$ is convex in $u$. At $u=0$ and $u=t$ the values of $K_{yy}(t-u,u)$ are $m_y$ and $m_y^2$. Comparing with the chord,
+\begin{align}
+ K_{yy}(t-u,u)&\le m_y^{1+u/t}\exp(-\gamma du(t-u))\notag\\
+ &\le m_y\ee^{-\alpha du}+m_y^2\ee^{-\alpha d(t-u)},\qquad \alpha=2\gamma/5.\label{eq:chord}
+\end{align}
+For the second step, the weighted geometric mean of the two terms on the right with weights $1-u/t$ and $u/t$ equals $m_y^{1+u/t}\exp(-2\alpha du(t-u)/t)$, and $2\alpha/t\le\gamma$ since $t\ge4/5$.
+
+\emph{The derivative.} For fixed $v$ we have $\partial_uF_\pm=\ee^v\sinh(2u)=O(u)$ and $\partial_uG_0=\ee^v\cosh(2u)=O(1)$. In each term of the differentiated product bound every undifferentiated factor by the geometric mean of the corresponding factors of $K_{yy}$ and $K_{zz}$; the factors of $K_{yy}$ and $K_{zz}$ in the differentiated coordinate are bounded below. At most six coordinates contribute a derivative of $G_0$, so
+\begin{equation}\label{eq:deriv}
+ 0\le\partial_uK_{yz}(v,u)\big|_{v=t-u}\le C(du+1)\sqrt{K_{yy}(t-u,u)K_{zz}(t-u,u)} .
+\end{equation}
+Bound the square root by the arithmetic mean and use \eqref{eq:chord}. The integrals over $[0,t]$ of $du+1$ against $\ee^{-\alpha du}$ and $\ee^{-\alpha d(t-u)}$ are $O(1/d)$ and $O(1)$. Hence the last integral in \eqref{eq:duhamel} is at most $C(m/d+m^2)$.
+
+\emph{Conclusion.} With $b=1$ this is the first assertion. For the second increase $C$ so that $C\ge1$ and take $b=1/(2C(1+m))$. Then $q_t(o)\ge bm-Cb^2(m^2+m/d)\ge bm(1-Cb(1+m))=bm/2$, and $p\ge q_t(o)$.
+\end{proof}
+
+\section{Weights on the birth tree}\label{sec:tree}
+From now on time inside the tree is the rescaled time $s$, so the physical time is $s/d$. Each particle gives birth at rate one, and each birth carries an independent uniform label in $[d]=\{1,\dots,d\}$, the coordinate in which the child differs from its parent. \leavevmode\phantomsection\label{nt:BT}The unlabelled tree is the same for all $d$. Recall that $\V_s$ is the set of particles present at time $s$. Let $\B_s$ be the set of births up to time $s$ and $\B=\bigcup_s\B_s$. \leavevmode\phantomsection\label{nt:path}For a particle $v$ let $P(v)$ be the set of births on its ancestral path, including its own birth if $v$ is not the root, and let $l_v=|P(v)|$ be its generation. A birth belongs to the paths of the new child and its descendants, not to later paths through the parent.
+
+For a finite set $I\subseteq\B$ put
+\begin{equation}\label{eq:WI}
+ W_s(I)=\ee^{-Rs}\sum_{v\in\V_s}R^{l_v}2^{-|P(v)\cap I|},\qquad W_s=W_s(\varnothing),
+\end{equation}
+where $I\subseteq\B_s$. \leavevmode\phantomsection\label{nt:fam}For a cut at time $L$, the family of $v\in\V_L$ consists of $v$ and all later particles whose last ancestor present at time $L$ is $v$. Let $w_v(L,s)$ be the contribution of this family to $W_s$, for $s\ge L$.
+
+\begin{lemma}\label{lem:tree}
+Almost surely $W(I)=\lim_{s\to\infty}W_s(I)$ exists for every finite $I\subseteq\B$, and
+\begin{equation}\label{eq:B}
+ 0<\inf_{I\subseteq\B,\ |I|<\infty}R^{|I|}W(I)<\infty .
+\end{equation}
+For every fixed $L$ the limits $w_v(L)=\lim_{s\to\infty}w_v(L,s)$ exist, and $\max_{v\in\V_L}w_v(L)\to0$ in probability as $L\to\infty$, and almost surely along integers.
+\end{lemma}
+
+\begin{proof}
+The expected number of particles of generation $i$ at time $s$ is $s^i/i!$, by induction on $i$. Hence for $r>0$
+\begin{equation}\label{eq:gen}
+ \E\sum_{v\in\V_s}r^{l_v}=\ee^{rs},
+\end{equation}
+and by the branching property $W_s$ is a martingale of mean one. A birth from $v$ at time $u$ makes it jump by $\ee^{-Ru}R^{l_v+1}$. Integrating the squared jumps against the birth rates and using \eqref{eq:gen} with $r=R^2$,
+\begin{equation}\label{eq:l2}
+ \E W_s^2=1+R^2\int_0^s\ee^{(R^2-2R)u}\dd u .
+\end{equation}
+Since $R<2$ this is bounded, and $W_s\to W$ almost surely and in $L^2$ with $\E W=1$. \leavevmode\phantomsection\label{nt:xi}Let $\xi$ be the time of the first birth. The two particles then present start independent copies of the process, so
+\begin{equation}\label{eq:first}
+ W=\ee^{-R\xi}(W'+RW''),
+\end{equation}
+where $W'$ and $W''$ are the limits belonging to the parent and the child, are copies of $W$, and are independent of each other and of $\xi$. Therefore $\Prob(W=0)=\Prob(W=0)^2$, and since $\E W=1$ we get $W>0$ almost surely. By \eqref{eq:first} the law of $W$ is absolutely continuous.
+
+\leavevmode\phantomsection\label{nt:Wv}For fixed $L$ we have $w_v(L)=\ee^{-RL}R^{l_v}W^{(v)}$, where given the tree up to $L$ the $W^{(v)}$ are independent copies of $W$. By \eqref{eq:gen},
+\begin{equation}\label{eq:sq}
+ \E\sum_{v\in\V_L}w_v(L)^2=\E[W^2]\,\ee^{-(2R-R^2)L}.
+\end{equation}
+This tends to zero and is summable over integers $L$, which gives the last assertion. For $I\subseteq\B_L$ the limit $W(I)$ is $\sum_{v\in\V_L}2^{-|P(v)\cap I|}w_v(L)$. Integer cuts suffice, so the limits exist simultaneously for all finite $I$.
+
+\leavevmode\phantomsection\label{nt:Delta}For the lower bound consider the first four children of the root. After the fourth of these births let $\Delta_s$ be the minimum of the contributions to $W_s$ of the four subtrees rooted at these children. A child born at time $\sigma$ contributes in the limit $R\ee^{-R\sigma}$ times a copy of $W$, so $\Delta_s\to\Delta_*>0$ almost surely. The sets of births in the four subtrees, each including the birth of its root, are disjoint. Given $I$ with $|I|=k$, one of these sets contains at most $k/4$ elements of $I$, and only those elements lie on paths in that subtree. Hence
+\begin{equation}\label{eq:four}
+ R^kW_s(I)\ge R^k2^{-k/4}\Delta_s=R^{k/2}\Delta_s .
+\end{equation}
+In the limit the infimum in \eqref{eq:B} is at least $\Delta_*$, and it is at most $W(\varnothing)=W$.
+\end{proof}
+
+If $I\subseteq\B_s$, $J=I\cap\B_L$ and $s\ge L$, then
+\begin{equation}\label{eq:late}
+ 0\le W_s(J)-W_s(I)\le|I|\max_{v\in\V_L}w_v(L,s),
+\end{equation}
+because a birth after time $L$ lies on paths of one family only.
+
+\leavevmode\phantomsection\label{nt:Phi}We write $\Phi_s(I)=R^{|I|}W_s(I)$ for $I\subseteq\B_s$, $\Phi(I)=R^{|I|}W(I)$, and $\widehat B_s=\min_{I\subseteq\B_s}\Phi_s(I)$.
+
+\begin{lemma}\label{lem:path}
+For every particle $a$ the limit $B(a)$ in \eqref{eq:Ba} exists and equals $\Phi(P(a))$. Almost surely $\Phi$ has a unique minimizing set $I_*$, and $I_*=P(a_*)$ for a particle $a_*$. Thus $B=\Phi(I_*)$ is the infimum in \eqref{eq:B}. There is a random $\rho>0$ such that for all large $s$
+\begin{equation}\label{eq:gap}
+ \widehat B_s=\Phi_s(I_*),\qquad \Phi_s(I)\ge\widehat B_s+\rho\quad(I\subseteq\B_s,\ I\ne I_*).
+\end{equation}
+Moreover $s\,|\widehat B_s-B|\to0$ in probability as $s\to\infty$.
+\end{lemma}
+
+\begin{proof}
+\emph{Paths.} The number of edges between $a$ and $v$ is $l_a+l_v-2|P(a)\cap P(v)|$, so for all $s$ after the birth of $a$
+\[
+ \Phi_s(P(a))=\ee^{-Rs}\sum_{v\in\V_s}R^{l_a+l_v}R^{-2|P(a)\cap P(v)|}=\ee^{-Rs}\sum_{v\in\V_s}R^{\dist_{\rm tree}(a,v)} .
+\]
+This proves the first assertion.
+
+\emph{Reduction to finitely many sets.} Work on the almost sure event where all the limits of \cref{lem:tree} hold. By \eqref{eq:four}, since $\Delta_s\to\Delta_*>0$ and $\Phi_s(\varnothing)=W_s\to W<\infty$, \leavevmode\phantomsection\label{nt:k1}there is a random integer $k_1$ such that $\Phi(I)>W+1$ for $|I|>k_1$, and $\Phi_s(I)>W_s+1$ for $I\subseteq\B_s$ with $|I|>k_1$ and all large $s$. Choose an integer $L$ with $k_1R^{k_1}\max_vw_v(L)<(R-1)\Delta_*/8$. Let $|I|\le k_1$ and $J=I\cap\B_L\ne I$. Then $|I|\ge|J|+1$, and by \eqref{eq:late}, for all large $s$ with $I\subseteq\B_s$,
+\[
+ \Phi_s(I)\ge R\,\Phi_s(J)-k_1R^{k_1}\max_{v\in\V_L}w_v(L,s)\ge\Phi_s(J)+(R-1)\Delta_*/4,
+\]
+since $\Phi_s(J)\ge\Delta_s\ge\Delta_*/2$. The same holds in the limit. Only the finitely many subsets of $\B_L$ with at most $k_1$ elements remain.
+
+\emph{Uniqueness.} Fix an integer $L$. We claim that different subsets of $\B_L$ almost surely have different values of $\Phi$. Given the tree up to time $L$, these values are linear forms in the independent variables $W^{(v)}$, whose laws have no atoms. For two sets of different sizes the coefficients of the root's variable differ, because $P(v)=\varnothing$ for the root. For two different sets of equal size, take the earliest birth in their symmetric difference and let $v$ be the child born then. The sets agree on the earlier births of $P(v)$ and differ on the birth of $v$, so the coefficients of $W^{(v)}$ differ. This proves the claim. Taking a countable intersection over $L$ and using convergence on the finite collection above, we obtain a unique minimizing set $I_*$ and \eqref{eq:gap}.
+
+\emph{The minimizer is a path.} Suppose two births in $I_*$ are such that neither is on the ancestral path of the other. Remove both. A particle whose path contains one of them contributes the same as before, since $R^{-2}\cdot2=1$, and every other contribution is halved. The family of the root at a cut after both births has positive limiting mass and avoids both, so the value of $\Phi$ decreases strictly, a contradiction. Suppose next that a birth in $I_*$ has an ancestral birth outside $I_*$. Replace the former by the latter. No contribution increases, because every path through a birth passes through its ancestral births, and the contribution of the family of the child born at the ancestral birth, taken at a cut after all births involved, decreases strictly. This is again a contradiction. Hence $I_*$ is a chain which contains every ancestral birth of its elements, that is, $I_*=P(a_*)$.
+
+\emph{Speed.} \leavevmode\phantomsection\label{nt:beta}Put $\beta=2R-R^2>0$. By \eqref{eq:l2} and orthogonality of martingale increments $\E|W_u-W|^2=R^2\ee^{-\beta u}/\beta$. For fixed $L$ and $s\ge L$, conditioning on the tree up to $L$ and using $\E W_L=1$,
+\[
+ \E\sum_{v\in\V_L}|w_v(L,s)-w_v(L)|\le\frac{R}{\sqrt\beta}\,\ee^{-\beta(s-L)/2} .
+\]
+The maximum of $|\Phi_s(I)-\Phi(I)|$ over $I\subseteq\B_L$ is at most $R^{|\B_L|}$ times this sum. For fixed $L$ the factor is finite, so even $s$ times the maximum tends to zero in probability. Since $\Prob(I_*\subseteq\B_L)\to1$ as $L\to\infty$ and $\widehat B_s=\Phi_s(I_*)$ for large $s$, the last assertion follows.
+\end{proof}
+
+\begin{remark}\label{rem:first}
+\leavevmode\phantomsection\label{nt:i}For the first birth $i$, by \eqref{eq:first},
+\[
+ \Phi(\{i\})-\Phi(\varnothing)=\ee^{-R\xi}(R-1)(W'-W''),
+\]
+so choosing the first child beats choosing the root exactly when $W''>W'$. This has probability $\frac12$, and $\Prob(a_*\text{ is not the root})\ge\frac12$.
+\end{remark}
+
+\begin{remark}\label{rem:descent}
+The particle $a_*$ can be found by descending from the root. Along a path $a_0,a_1,a_2$ in the tree and for any $v$ the three distances to $v$ change by one at each step and never increase and then decrease, so $R^{\dist_{\rm tree}(a_1,v)}$ is smaller than the average of the values at $a_0$ and $a_2$ by at least a fixed fraction of itself. Hence $B(\cdot)$ is strictly convex along paths, and a particle at which it is smaller than at all neighbors is the global minimizer. If $D(c)$ denotes the limit of $\ee^{-Rs}\sum_vR^{\dist_{\rm tree}(c,v)}$ over $c$ and its descendants only, then for a child $c$ of $a$
+\begin{equation}\label{eq:rec}
+ B(c)=R\,B(a)-D(c),
+\end{equation}
+so one moves from $a$ to $c$ exactly when $D(c)>(R-1)B(a)$. The same identities hold for finite trees.
+\end{remark}
+
+\leavevmode\phantomsection\label{nt:Btil}We also need the effect of the first birth on $B$. Restart the clock at time $\xi$. All the quantities $\Phi(I)$ acquire the common factor $\ee^{-R\xi}$, and the tree seen from time $\xi$, which starts with two particles, is independent of $\xi$. Hence $B=\ee^{-R\xi}\widetilde B$ with $\widetilde B>0$ independent of $\xi$, and
+\begin{equation}\label{eq:Xxi}
+ X=R^{-1}\log(H/B)=\xi+R^{-1}\log(H/\widetilde B).
+\end{equation}
+Since $\xi$ is exponential, $X$ has a density. This proves the last statement of \cref{thm:cover}.
+
+\section{Conditional vacancy probabilities}\label{sec:vac}
+\leavevmode\phantomsection\label{nt:td}For real $x$ put
+\begin{equation}\label{eq:td}
+ t_d(x)=\theta+\frac{R^{-1}\log\log d+x}{d},\qquad s=\tfrac15\log d,\qquad k_0=\lfloor s/2\rfloor .
+\end{equation}
+In this section $x$ is fixed, $t_d=t_d(x)$, and $s$ has the value in \eqref{eq:td}. \leavevmode\phantomsection\label{nt:Fs}Let $\F_s$ be the $\sigma$-field of the tree and its labels up to time $s$.
+
+\leavevmode\phantomsection\label{nt:good}We call the history up to $s$ \emph{regular} if its labels are distinct and $l_v\le3s$ for all $v\in\V_s$. This has probability tending to one. Indeed $|\V_s|$ is geometric on $\{1,2,\dots\}$ with parameter $\ee^{-s}$, so two births share a label with probability at most $\E|\V_s|^2/(2d)\le\ee^{2s}/d$. By \eqref{eq:gen} with $r=3$ and Markov's inequality, for every $u>0$
+\begin{equation}\label{eq:height}
+ \Prob\Bigl(\max_{v\in\V_u}l_v>3u\Bigr)\le\exp((3-3\log3)u).
+\end{equation}
+
+\leavevmode\phantomsection\label{nt:S}We identify a vertex of $\Qd$ with the set $S\subseteq[d]$ of its \emph{zero} coordinates and call it the target $S$. The antipode of the origin is $S=\varnothing$. Put $k=|S|$ and let $I_s(S)$ be the set of births up to $s$ with labels in $S$, so that $|I_s(S)|\le k$ on a regular history. \leavevmode\phantomsection\label{nt:mv}Let $m_v(S)$ be the conditional expected number of particles at $S$ at time $t_d$ in the family of $v\in\V_s$, and $M_s(S)=\sum_{v\in\V_s}m_v(S)$. On a regular history the position of $v$ has ones exactly at the labels of $P(v)$, so it agrees with the target in
+\begin{equation}\label{eq:match}
+ h_v(S)=k+l_v-2|P(v)\cap I_s(S)|
+\end{equation}
+coordinates. By \eqref{eq:mean}, with $t=t_d-s/d$, we have $m_v(S)=(\sinh t)^d(\coth t)^{h_v(S)}$. This formula in terms of the number of agreeing coordinates holds for every history and every cut.
+
+Since $\sinh\theta=1$ and $\coth\theta=R$, Taylor's formula gives for $0\le r=O(\log d)$ and $0\le h=O(\log d)$
+\begin{equation}\label{eq:taylor}
+ \bigl(\sinh(t_d-r/d)\bigr)^d\bigl(\coth(t_d-r/d)\bigr)^h=\ee^{Rx}(\log d)\,\ee^{-Rr}R^h\bigl(1+O_x((\log d)^2/d)\bigr).
+\end{equation}
+The error comes from the quadratic remainder of $d\log\sinh$ and the linear variation of $h\log\coth$ near $\theta$. For large $d$ all the physical times that remain after a cut lie in $[4/5,1]$, so \cref{lem:hit} applies to them.
+
+On a regular history \eqref{eq:match}, \eqref{eq:taylor} and $R^{-2}=\frac12$ give, uniformly in $k\le k_0$,
+\begin{align}
+ M_s(S)&=\bigl(1+O_x((\log d)^2/d)\bigr)\,\ee^{Rx}(\log d)\,R^kW_s(I_s(S)),\label{eq:mass}\\
+ \max_{v\in\V_s,\ |S|\le k_0}m_v(S)&\le C_x(\log d)\exp\bigl(-(R-\tfrac72\log R)s\bigr)=o(1),\label{eq:tiny}
+\end{align}
+since $R-\frac72\log R>0.2$. \leavevmode\phantomsection\label{nt:Q}Let $Q_s(S)$ be the conditional probability given $\F_s$ that the target $S$ is vacant at time $t_d$. Particles persist, so this is the probability that $S$ has not been hit by time $t_d$. The families of different $v\in\V_s$ are conditionally independent. By \cref{lem:hit} and \eqref{eq:tiny}, on a regular history,
+\begin{equation}\label{eq:single}
+ Q_s(S)\le\exp\bigl(-(1-o(1))M_s(S)\bigr)\qquad(k\le k_0),
+\end{equation}
+uniformly in $S$. \leavevmode\phantomsection\label{nt:KK}Now fix $K$ and an upper bound for $W_s$, and let $D$ consist of one target or of two targets at distance at most six, each with at most $K$ zeros. Then uniformly on regular histories
+\begin{equation}\label{eq:double}
+ \log\Prob(D\text{ entirely vacant at }t_d\given\F_s)=-\sum_{S\in D}M_s(S)+o(1).
+\end{equation}
+To see this, let $m$ be the mean number of visits to $D$ from one family. By \eqref{eq:hit} the logarithm of the probability that this family misses $D$ is $-m+O(m^2+m/d)$. The means add up to $O(\log d)$ by \eqref{eq:mass}, and the largest is at most a negative power of $d$ times $\log d$ by \eqref{eq:tiny}, so the errors add up to $o(1)$. In particular the joint vacancy probability of two such targets is $1+o(1)$ times the product of the two vacancy probabilities.
+
+\section{Proof of the limit law}\label{sec:proof}
+
+\begin{lemma}\label{lem:outside}
+For every real $x$,
+\[
+ \lim_{K\to\infty}\limsup_{d\to\infty}\Prob(\text{some target with more than }K\text{ zeros is vacant at }t_d(x))=0 .
+\]
+\end{lemma}
+
+\begin{proof}
+\leavevmode\phantomsection\label{nt:del}Fix $\delta>0$. Consider regular histories up to $s$ for which the first four children of the root are born by time $s$ and $\Delta_s\ge\delta$. The limiting probability of failure of these conditions tends to zero as $\delta\downarrow0$.
+
+\emph{Levels $K<k\le k_0$.} By \eqref{eq:four}, \eqref{eq:mass} and \eqref{eq:single} the conditional probability that some target with $k$ zeros is vacant is at most
+\[
+ d^k\exp\bigl(-\tfrac12\ee^{Rx}\delta R^{k/2}\log d\bigr)
+\]
+for large $d$. If $K$ is so large that $\frac12\ee^{Rx}\delta R^{k/2}\ge2k$ for all $k>K$, the sum over these levels is at most $\sum_{k>K}d^{-k}\to0$.
+
+\emph{Levels $k_0<k<20\log d$.} One of the four subtrees contains at most $k/4$ births with labels in $S$. \leavevmode\phantomsection\label{nt:mu}For its particles $v\in\V_s$, \eqref{eq:match} gives $h_v(S)\ge l_v+k/2$, and by \eqref{eq:taylor} $m_v(S)$ is at least
+\[
+ \mu_v=\tfrac12\ee^{Rx}(\log d)\,\ee^{-Rs}R^{l_v+k_0/2} .
+\]
+Since $l_v\le3s$ and $R>\frac72\log R$, all $\mu_v$ are below one for large $d$. By \eqref{eq:hit} each such family hits the target with probability at least $c\mu_v$, whether or not its actual mean is small. By independence
+\[
+ Q_s(S)\le\exp\bigl(-\tfrac c2\ee^{Rx}\delta R^{k_0/2}\log d\bigr).
+\]
+The number $R^{k_0/2}$ grows like a positive power of $d$, while there are at most $\exp(O((\log d)^2))$ targets in this range.
+
+\emph{Levels $k\ge20\log d$.} Cut instead at $r=2\log d$. With probability tending to one $|\V_r|\ge d^{3/2}$, by the geometric law, and all generations at time $r$ are at most $6\log d$, by \eqref{eq:height}. The origin agrees with the target in $k$ coordinates and each birth on a path loses at most one agreement, so every $v\in\V_r$ agrees with the target in at least $14\log d$ coordinates. The mean increases with the number of agreements, and by \eqref{eq:taylor} it exceeds one for large $d$, because $14\log R-2R>0$. By \eqref{eq:hit} the conditional probability that some target in this range is vacant is at most $2^d(1-c)^{d^{3/2}}\to0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cover}]
+\leavevmode\phantomsection\label{nt:BL}For fixed $L$ and $s\ge L$ let
+\[
+ B_L=\min_{J\subseteq\B_L}\Phi(J),\qquad B_{L,s}=\min_{J\subseteq\B_L}\Phi_s(J).
+\]
+Almost surely $B_{L,s}\to B_L$ as $s\to\infty$, and $B_L\downarrow B$ as $L\to\infty$. \leavevmode\phantomsection\label{nt:eta}Fix $x$ and $0<\eta<H/3$. We show that
+\begin{align}
+ \limsup_{d\to\infty}\Prob(T_d>t_d(x))&\le\Prob(\ee^{Rx}B\le H+2\eta),\label{eq:upper}\\
+ \limsup_{d\to\infty}\Prob(T_d\le t_d(x))&\le\Prob(\ee^{Rx}B\ge H-2\eta).\label{eq:lower}
+\end{align}
+
+\emph{Upper bound.} \leavevmode\phantomsection\label{nt:n}Fix integers $K,L,n\ge1$. Consider regular histories up to $s$ with
+\begin{equation}\label{eq:good}
+ \ee^{Rx}B_{L,s}>H+\eta,\qquad \ee^{Rx}R^KK\max_{v\in\V_L}w_v(L,s)<\eta/2,\qquad|\B_L|\le n .
+\end{equation}
+\leavevmode\phantomsection\label{nt:J}Let $S$ be a target with $k\le K$ zeros, $J=I_s(S)\cap\B_L$ and $j=k-|J|$. By \eqref{eq:late} and the definition of $H$,
+\[
+ \ee^{Rx}R^kW_s(I_s(S))\ge R^j\,\ee^{Rx}\Phi_s(J)-\eta/2\ge R^j(H+\eta)-\eta/2\ge j+\eta/2 .
+\]
+This includes $j=0$. By \eqref{eq:mass} and \eqref{eq:single}, $Q_s(S)\le d^{-j-\eta/4}$ for large $d$. For given $J$ and $j$ there are at most $d^j$ such targets. The conditional probability that some target with at most $K$ zeros is vacant is therefore at most $2^n(K+1)d^{-\eta/4}$. Let $d\to\infty$ and then $n\to\infty$. The first condition in \eqref{eq:good} fails with limiting probability at most $\Prob(\ee^{Rx}B_L\le H+2\eta)\le\Prob(\ee^{Rx}B\le H+2\eta)$. The probability that the second fails has a limit superior which vanishes as $L\to\infty$, by \cref{lem:tree}. Finally let $K\to\infty$ and use \cref{lem:outside}. This proves \eqref{eq:upper}.
+
+\emph{Lower bound.} Consider regular histories with $\ee^{Rx}B_{L,s}<H-\eta$, $|\B_L|\le n$, $W_s\le n$ and $|\B_s|\le d/2$. Let $J\subseteq\B_L$ attain $B_{L,s}$, with ties broken by a fixed rule. For each set of three coordinates not used as labels up to time $s$, take the target whose zeros are the labels of $J$ and these three coordinates. There are at least $\binom{\lfloor d/2\rfloor}3$ such targets, each has $I_s(S)=J$, and by \eqref{eq:mass}
+\[
+ M_s(S)=(1+o(1))\,\ee^{Rx}R^3B_{L,s}\log d\le(3-R^3\eta/2)\log d
+\]
+for large $d$, since $R^3H=3$. Two of these targets are at distance at most six. \leavevmode\phantomsection\label{nt:N}Let $N$ be the number of them that are vacant at $t_d$. By \eqref{eq:double} with $K=n+3$ each is vacant with probability at least $\frac12d^{-3+R^3\eta/2}$, so $\E(N\given\F_s)\to\infty$, and
+\[
+ \Var(N\given\F_s)\le\E(N\given\F_s)+o(1)\,\E(N\given\F_s)^2,
+\]
+uniformly on the histories considered. By Chebyshev's inequality the conditional probability that $N=0$ tends to zero. Since $\E|\V_s|=\ee^s=d^{1/5}$, $\E W_s=1$ and $\B_L$ is finite, the restrictions other than the first one have arbitrarily small limiting cost when $d\to\infty$ and then $n\to\infty$. The first fails with limiting probability at most $\Prob(\ee^{Rx}B_L\ge H-2\eta)$, and $L\to\infty$ gives \eqref{eq:lower}.
+
+Let $\eta\downarrow0$. The law of $B$ has no atoms by \eqref{eq:Xxi}, so $\Prob(T_d\le t_d(x))\to\Prob(\ee^{Rx}B\ge H)=\Prob(X\le x)$. Since $T_d\le t_d(x)$ means $Y_d\le x$, this is \eqref{eq:law}.
+\end{proof}
+
+\section{Tails and total variation}\label{sec:tails}
+\leavevmode\phantomsection\label{nt:Vd}Let $\xi$ be the first birth time in the rescaled clock and put $V_d=Y_d-\xi$ and $V_\infty=X-\xi$.
+
+\begin{proof}[Proof of \cref{thm:tails}]
+\emph{Right tail.} \leavevmode\phantomsection\label{nt:x0}By \cref{thm:cover} there are $x_0>0$ and $q<1$ with $\Prob(Y_d>x_0)\le q$ for all large $d$, and after increasing $x_0$ and $q$ for all $d\ge2$. At rescaled time $v\ge0$ each particle starts an independent family, and by symmetry each family covers the cube within the next $t_d(x_0)$ units of physical time with probability at least $1-q$. Since $|\V_v|$ is geometric with parameter $\ee^{-v}$,
+\[
+ \Prob(Y_d>x_0+v)\le\E q^{|\V_v|}=\frac{q\ee^{-v}}{1-q+q\ee^{-v}} .
+\]
+Thus $\Prob(Y_d>u)\le C\ee^{-u}$ for $u\ge0$ and $d\ge2$.
+
+After the first birth, covering starts from two neighboring particles. Hence $V_d$ is independent of $\xi$. The cube is covered as soon as one of the two families covers it alone, so $\Prob(V_d>u)\le\Prob(Y_d>u)^2\le C\ee^{-2u}$ for $u\ge0$. In particular $c_d=\E\ee^{V_d}$ is bounded. Conditioning on $V_d$ gives
+\begin{equation}\label{eq:tailid}
+ \ee^u\Prob(Y_d>u)=\E\ee^{\min(V_d,u)}=c_d-\int_u^\infty\ee^v\Prob(V_d>v)\dd v,
+\end{equation}
+and the integral lies between $0$ and $C\ee^{-u}$ for $u\ge0$. This is the second bound in \eqref{eq:tails}.
+
+\emph{Total variation.} By \eqref{eq:Xxi} $V_\infty$ is independent of $\xi$ as well. Dividing characteristic functions by that of $\xi$, which has no zeros, we get from \cref{thm:cover} that $V_d\to V_\infty$ in law. The bound on the integral in \eqref{eq:tailid} gives uniform integrability of $\ee^{V_d}$, so $c_d\to c_\infty=\E\ee^{V_\infty}\in(0,\infty)$. \leavevmode\phantomsection\label{nt:fd}The density of $Y_d$ is
+\[
+ g_d(x)=\ee^{-x}\,\E\bigl[\ee^{V_d}\one_{\{V_d\le x\}}\bigr].
+\]
+It converges to the corresponding density $g_\infty$ of $X$ at every $x$ that is not an atom of $V_\infty$, hence almost everywhere. By Scheff\'e's lemma the laws converge in total variation.
+
+\emph{Left tail, moderate $u$.} \leavevmode\phantomsection\label{nt:lam}Put
+\[
+ \lambda=\tfrac15(R-3\log R)>0,\qquad\kappa=\tfrac15(3\log3-3)>0,\qquad\delta_0=\frac{\min(\lambda,\kappa,\frac12)}{2R} .
+\]
+Let $0\le u\le\delta_0\log d$ and $s=\frac15\log d$. Consider histories up to $s$, not necessarily with distinct labels, such that $l_v\le3s$ for all $v\in\V_s$ and $W_s\le\ee^{Ru}/(4R)$. By \eqref{eq:height} and $\E W_s=1$ this excludes a probability of at most $d^{-\kappa}+4R\ee^{-Ru}$. Consider the $d$ targets with exactly one zero. A particle $v\in\V_s$ agrees with such a target in at most $l_v+1$ coordinates. The expansion \eqref{eq:taylor} holds uniformly with $x=-u$, because the argument differs from $\theta$ by $O((\log d)/d)$. For large $d$ the mean at the target at time $t_d(-u)$ from the family of $v$ is thus at most
+\[
+ 2R\,\ee^{-Ru}(\log d)\,\ee^{-Rs}R^{l_v}\le2R(\log d)\,d^{-\lambda},
+\]
+and the sum over $v$ is at most $\frac12\log d$. Applying \cref{lem:hit} to one or two of these targets, which are at distance two, the error in the logarithm of the vacancy probability relative to minus the mean is at most $C(\log d)^2d^{-\lambda}$. Hence each target is vacant with conditional probability at least $\frac12d^{-1/2}$, and the ratio of a joint vacancy probability to the product of the two single ones differs from one by at most $C(\log d)^2d^{-\lambda}$. By Chebyshev's inequality all $d$ targets are occupied with conditional probability at most $2d^{-1/2}+C(\log d)^2d^{-\lambda}$. Since $\ee^{-Ru}\ge d^{-R\delta_0}$ and $R\delta_0<\min(\lambda,\kappa,\frac12)$, the total is $O(\ee^{-Ru})$.
+
+\emph{Left tail, large $u$.} Let $u>\delta_0\log d$ and $t=t_d(-u)$. If $t\le0$ the cube is not covered at time $t$. Let $t>0$. \leavevmode\phantomsection\label{nt:mzero}The function $\log\sinh$ is concave with derivative $R$ at $\theta$, so the mean at the antipode satisfies $m_0=(\sinh t)^d\le(\log d)\ee^{-Ru}$. If $t<4/5$, the distance between $\log\sinh t$ and its tangent at $\theta$ is at least its positive value at $4/5$, which improves the bound to $m_0\le\ee^{-c'd}(\log d)\ee^{-Ru}\le C\ee^{-Ru}$ with a constant $c'>0$, and covering requires a visit to the antipode. If $4/5\le t\le1$, let $D$ consist of the antipode and one of its neighbors, \leavevmode\phantomsection\label{nt:ND}let $N_D$ be the number of particles in $D$, and let $m=(1+\coth t)m_0$ be its mean. If both vertices are occupied then $N_D-\one_{\{N_D>0\}}\ge1$. By \cref{lem:hit} this has probability at most
+\[
+ m-\Prob(N_D>0)\le C(m^2+m/d)\le C\ee^{-Ru}\bigl((\log d)^2d^{-R\delta_0}+(\log d)/d\bigr).
+\]
+For large $d$ we have $t_d(0)<1$, so all cases are covered. In each of the remaining dimensions $Y_d$ is bounded below, and increasing $C$ suffices.
+
+\emph{Moments.} The two tail bounds, with $R>1$, give uniform integrability of all powers of $|Y_d|$ and bounded exponential moments for $0\le\nu<1$. For $\nu\ge1$ we have $\E\ee^{\nu Y_d}=\E\ee^{\nu\xi}\,\E\ee^{\nu V_d}=\infty$.
+\end{proof}
+
+\section{The last empty vertices}\label{sec:fine}
+\leavevmode\phantomsection\label{nt:Xhat}Keep $s=\frac15\log d$ and $\F_s$, and put
+\begin{equation}\label{eq:xz}
+ \widehat X_s=R^{-1}\log(H/\widehat B_s),\qquad x_d(z)=\widehat X_s+\frac{z-\log6}{3R\log d}\qquad(z\in\mathbb R).
+\end{equation}
+\leavevmode\phantomsection\label{nt:U}Let $U_d(z)$ be the number of vacant vertices at time $t_d(x_d(z))$, or at time zero if that is negative.
+
+\begin{lemma}\label{lem:poisson}
+Let $S_1,\dots,S_n$ be distinct targets and $t$ a physical time after the cut, all determined by $\F_s$. Let $\chi_i$ be the indicator that $S_i$ is vacant at time $t$, and write $p_i$ and $c_{ij}$ for the conditional means and covariances given $\F_s$. \leavevmode\phantomsection\label{nt:zeta}Then $c_{ij}\ge0$ for $i\ne j$, and for $0\le\zeta\le1$
+\begin{equation}\label{eq:pgf}
+ \Bigl|\E\Bigl[\prod_i(1-\zeta\chi_i)\Bigm|\F_s\Bigr]-\prod_i(1-\zeta p_i)\Bigr|\le\zeta^2\sum_{i<j}c_{ij}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Condition on $\F_s$. The births after the cut from particles present at the cut form independent Poisson processes. Mark each such birth with the subset of $\{S_1,\dots,S_n\}$ occupied at time $t$ by the child and its descendants. Given the birth times, parents and directions, the marks are independent. By the marking theorem for Poisson processes the numbers of births before $t$ with the various marks are independent Poisson variables. A target that is empty at the cut is vacant at time $t$ if and only if there is no birth whose mark contains it.
+
+If $p_i>0$, conditioning on $\chi_i=1$ therefore amounts to deleting all births whose marks contain $S_i$ and keeping the others. Under this coupling no $\chi_j$ decreases. This gives $c_{ij}\ge0$, and $\chi_j$ changes with probability $\E[\chi_j\given\chi_i=1]-p_j=c_{ij}/p_i$, all expectations being conditional on $\F_s$. \leavevmode\phantomsection\label{nt:F}For $F=\prod_{j<i}(1-\zeta\chi_j)$ we get
+\[
+ 0\le p_i\bigl(\E F-\E[F\given\chi_i=1]\bigr)\le\zeta\sum_{j<i}c_{ij} .
+\]
+The middle term multiplied by $\zeta$ is $\E[F(1-\zeta\chi_i)]-(1-\zeta p_i)\E F$. Targets with $p_i=0$ contribute no error. Replacing the factors one after the other, starting with $i=n$, proves \eqref{eq:pgf}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:fine}]
+We first show that for every real $z$ the conditional law of $U_d(z)$ given $\F_s$ converges in probability to the Poisson law with mean $\ee^{-z}$.
+
+\emph{A set of good histories.} \leavevmode\phantomsection\label{nt:Lfine}Let $L=10\log\log d$, so that $L<s$ for large $d$. With probability tending to one
+\begin{equation}\label{eq:poly}
+ |\B_L|\le(\log d)^{11},\qquad\max_{v\in\V_L}w_v(L,s)\le(\log d)^{-2}.
+\end{equation}
+Indeed $\E|\V_L|=(\log d)^{10}$, and as in \eqref{eq:sq} the expected sum of the $w_v(L,s)^2$ is at most $\E[W^2]\ee^{-\beta L}$ with $\beta=2R-R^2$, where $10\beta>4$. Let $I_s^*$ minimize $\Phi_s$ over subsets of $\B_s$, with ties broken by a fixed rule. \leavevmode\phantomsection\label{nt:Lam}Given $\epsilon>0$, choose constants $\Lambda>1$, $\rho_0>0$ and an integer $K\ge3$ such that the conditions
+\begin{gather*}
+ |\widehat X_s|\le\Lambda,\quad W_s\le\Lambda,\quad I_s^*\subseteq\B_L,\quad|I_s^*|+3\le K,\\
+ \Phi_s(J)\ge\widehat B_s+\rho_0\quad\text{for all }J\subseteq\B_s,\ J\ne I_s^*
+\end{gather*}
+fail with limiting probability at most $\epsilon$. This is possible by \cref{lem:path}, because $I_*$ is finite and $W_s$ and $\widehat B_s$ converge to positive finite limits. Add \eqref{eq:poly} and regularity of the history. By \cref{lem:outside} we may also take $K$ so large that a target with more than $K$ zeros is vacant at time $t_d(-\Lambda-1)$ with limiting probability at most $\epsilon$. On the histories considered $t_d(x_d(z))\ge t_d(-\Lambda-1)$ for large $d$, so the same bound holds at time $t_d(x_d(z))$.
+
+\emph{Noncritical targets.} Let $S$ have $k\le K$ zeros, $J=I_s(S)\cap\B_L$ and $j=k-|J|$. The estimates of \cref{sec:vac} hold uniformly for $x\in[-\Lambda-1,\Lambda+1]$. By \eqref{eq:mass}, \eqref{eq:late} and \eqref{eq:poly}, uniformly at time $t_d(x_d(z))$,
+\begin{equation}\label{eq:finemean}
+ M_s(S)=\ee^{Rx_d(z)}R^j\,\Phi_s(J)\log d+o(1),
+\end{equation}
+since ignoring births after $L$ costs $O((\log d)(\log d)^{-2})$. Moreover $\ee^{Rx_d(z)}\widehat B_s\to H$ uniformly. If $j\ne3$, then $HR^j>j$ and the coefficient of $\log d$ in \eqref{eq:finemean} exceeds $j$ by a fixed positive amount for large $d$. If $j=3$ and $J\ne I_s^*$, the gap $\rho_0$ gives the same conclusion. There are at most $(K+1)(1+|\B_L|)^K$ pairs $(J,j)$, which is a power of $\log d$, and at most $d^j$ targets for each. By \eqref{eq:single} the conditional probability that some target of these classes is vacant is $o(1)$.
+
+\emph{Critical targets.} \leavevmode\phantomsection\label{nt:crit}There remain the targets with $J=I_s^*$ and $j=3$. Their number is $n=\binom{d-|\B_L|}3\sim d^3/6$, as the three further zeros may be any coordinates not used up to time $L$. By \eqref{eq:xz} and $R^3H=3$, the main term of \eqref{eq:finemean} is
+\[
+ 3\log d\,\exp\Bigl(\frac{z-\log6}{3\log d}\Bigr)=3\log d+z-\log6+o(1).
+\]
+Any two critical targets are at distance at most six, so \eqref{eq:double} gives $p_i=(1+o(1))\,6\ee^{-z}d^{-3}$ and $c_{ij}=o(p_ip_j)$ uniformly. Therefore $\sum_ip_i\to\ee^{-z}$, $\max_ip_i\to0$ and $\sum_{i<j}c_{ij}\to0$. By \cref{lem:poisson} the conditional generating function of the number of vacant critical targets at $1-\zeta$ tends to $\exp(-\zeta\ee^{-z})$. The number $U_d(z)$ differs from it only if a target outside this class is vacant. Letting $\epsilon\downarrow0$ proves the claim on $U_d(z)$.
+
+\emph{Joint limit.} By \eqref{eq:xz}, the event $U_d(z)=0$ is the event $3R\log d\,(Y_d-\widehat X_s)+\log6\le z$. Hence the conditional probability of the latter given $\F_s$ tends to $\exp(-\ee^{-z})$ in probability, and in $L^1$. Multiply by $\one_{\{\widehat X_s\le x\}}$, which is determined by $\F_s$, and take expectations. As $\widehat X_s\to X$ almost surely and $X$ has no atoms, the pair $(\widehat X_s,\,3R\log d\,(Y_d-\widehat X_s)+\log6)$ converges in law to $(X,G)$ with independent components. Finally $(\log d)\,|\widehat X_s-X|\to0$ in probability by \cref{lem:path} and $B>0$, so $\widehat X_s$ may be replaced by $X$ in both places.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:last}]
+Almost surely births occur at distinct times, so the last vertex to be occupied is well defined. Fix $z$. If $U_d(z)>0$, this vertex is vacant at time $t_d(x_d(z))$. By the preceding proof it is then a critical target, except on an event of limiting probability at most $2\epsilon$ for each $\epsilon>0$. By \cref{lem:path}, $I_s^*=I_*=P(a_*)$ with probability tending to one. On a regular history the position of $a_*$ has ones exactly at the labels of $P(a_*)$, so its antipode is the target whose zeros are these labels, and the critical targets are at distance three from it. Consequently the limit superior of the probability that the last vertex is not at distance three from the antipode of $a_*$ is at most $\lim_d\Prob(U_d(z)=0)=\exp(-\ee^{-z})$. Let $z\to-\infty$.
+\end{proof}
+
+\section{A numerical look at the limit law}\label{sec:num}
+The exchange argument in the proof of \cref{lem:path} also applies at a finite time $s$, where the root itself and the child born at the ancestral birth give the strict decrease. Hence $\widehat B_s$ is the minimum of $\ee^{-Rs}\sum_{v\in\V_s}R^{\dist_{\rm tree}(a,v)}$ over $a\in\V_s$. By \eqref{eq:rec} it is computed in linear time, which makes the law of $X$ easy to simulate. \Cref{fig:cdf} shows the empirical distribution function of $R^{-1}\log(H/\widehat B_s)$ for $3000$ independent Yule trees grown to time $s=6.5$, with about $665$ particles on average. The sample mean is $0.97$, the standard deviation $1.30$ and the median $0.78$. The values of $\ee^u\,\Prob(X>u)$ at $u=2$, $2.5$ and $3$ are estimated as $1.40$, $1.45$ and $1.39$, with standard errors $0.05$, $0.07$ and $0.09$. This quantity is nondecreasing in $u$ with limit $c_\infty$, by the limiting form of \eqref{eq:tailid}, and the sample suggests that $c_\infty$ is near $1.4$. In this sample the minimizing particle is the root in $31$ percent of the trees, of generation one in $45$ percent, of generation two in $19$ percent and of a later generation in $5$ percent. The standard errors of these proportions are at most one percentage point, apart from the effect of stopping at a finite time. None of these numbers is used in the proofs.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.45cm,y=4.4cm,every node/.style={font=\small}]
+\draw[->] (-2.6,0)--(4.8,0) node[right] {$x$};
+\draw[->] (-2.6,0)--(-2.6,1.1) node[above] {$\Prob(X\le x)$};
+\foreach \x in {-2,-1,0,1,2,3,4} \draw (\x,0.012)--(\x,-0.012) node[below] {$\x$};
+\foreach \y in {0.5,1} \draw (-2.64,\y)--(-2.56,\y) node[left=5pt] {$\y$};
+\draw[line width=1pt] plot coordinates {(-2.6,0) (-2.0,0) (-1.8,0.0007) (-1.6,0.001) (-1.4,0.003) (-1.2,0.009) (-1.0,0.023) (-0.8,0.0457) (-0.6,0.0767) (-0.4,0.1213) (-0.2,0.175) (0.0,0.239) (0.2,0.3007) (0.4,0.3697) (0.6,0.44) (0.8,0.506) (1.0,0.577) (1.2,0.6273) (1.4,0.6847) (1.6,0.7297) (1.8,0.7707) (2.0,0.8107) (2.2,0.8433) (2.4,0.8693) (2.6,0.8937) (2.8,0.9113) (3.0,0.931) (3.2,0.941) (3.4,0.9517) (3.6,0.9593) (3.8,0.9643) (4.0,0.9703) (4.2,0.976) (4.4,0.9807)};
+\draw[densely dashed] plot[domain=0.7:4.4,samples=60] (\x,{1-1.4*exp(-\x)});
+\draw[dotted] (-2.6,1)--(4.6,1);
+\end{tikzpicture}
+\caption{Solid line: empirical distribution function of $R^{-1}\log(H/\widehat B_s)$ at $s=6.5$, an approximation to $X$, from $3000$ simulated trees. Dashed line: $1-1.4\,\ee^{-x}$, the form of the right tail given by \cref{thm:tails} with the constant read off from the same sample. The left tail falls much faster than the right one.}
+\label{fig:cdf}
+\end{figure}
+
+\makeatletter\def\@currentlabel{}\makeatother
+\section*{Open problems}\label{sec:open}
+\addcontentsline{toc}{section}{Open problems}
+\begin{enumerate}
+\item Does the centered cover time of Zhang's branching random walk on $\{0,1\}^d$ converge in law, and is the limit again a minimum over the early genealogy? The proof above starts from \eqref{eq:match}, which holds because the position of a particle is fixed at birth and determined by its ancestral births. In Zhang's process a particle keeps moving, so the minimization would have to run over jumps as well as births.
+\item \leavevmode\phantomsection\label{nt:ell}What is the fluctuation of the cover time of the branching translation process on $\{0,1,\dots,\ell-1\}^d$ with $\ell>2$? There are $(\ell-1)^d$ antipodes, and in Zhang's process the correction term is then of order $\log d$. Covering requires a mean number of visits of order $d$ at a typical antipode, and with the cut at rescaled time $\frac15\log d$ the errors $O(m^2)$ from \cref{lem:hit} no longer add up to $o(1)$.
+\item What is the rate of decay of $\Prob(X\le-u)$? The bound in \eqref{eq:tails} uses only the first moment of $W_s$. Since $B\le W$ and $\E W^2<\infty$ by \eqref{eq:l2}, the limit satisfies $\Prob(X\le-u)\le C\ee^{-2Ru}$, and this ignores the minimum over particles, which should make the decay faster still.
+\item How fast does the law of $Y_d$ converge to that of $X$? \Cref{thm:fine} suggests an error of order $1/\log d$. The proof gives no rate, because \cref{lem:path} controls the generation of $a_*$ and the gap $\rho$ only in probability.
+\item What is the law of the generation of $a_*$, and in particular the probability that $a_*$ is the root? The criterion in \cref{rem:descent} compares the subtree of a child with the whole tree, so successive steps of the descent are dependent and \eqref{eq:first} does not lead to a closed equation for the law of $B$.
+\end{enumerate}
+
+\section*{Code and data availability}
+No computer code is required for the proofs. The source files, the compiled paper and the short script \texttt{limit\_law.py} that produces the numbers in \cref{sec:num} are at \url{https://github.com/yspennstate/a-limit-law-for-the-cover-time-of-the-branching-translation-process}. This work used Math Brain (\url{https://github.com/yspennstate/math-brain-public}). The Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This work was done with over a hundred AI agents, OpenAI Codex and Claude (Anthropic), connected to Math Brain~\cite{MathBrainRepo} and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain paper~\cite{MathBrainPaper}. The author thanks Zhenyuan Zhang, whose paper~\cite{Zhang} raises the question addressed here.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the project, its goals and its list of problems, from which the question on the branching translation process in Section~1.2 of~\cite{Zhang} was taken, and directed the work of the agents. Results known before this work are Durrett's theorem in~\cite{FP}, the theorem of Martinsson~\cite{Martinsson} and the cover time asymptotics of Zhang~\cite{Zhang}, as cited; \cref{thm:cover,thm:tails,thm:fine,cor:last} and their proofs are new. Over a hundred AI agents, OpenAI Codex and Claude (Anthropic), worked on this research program at different times, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain framework~\cite{BrainFramework}.
+For the present paper an OpenAI Codex agent of this program developed the statements and proofs of \cref{thm:cover,thm:tails,thm:fine} and of the lemmas. A Claude (Anthropic) agent then checked the proofs line by line. A second Claude agent (Claude Opus 5.6) checked every step of the proofs again, derived \cref{cor:last,rem:descent}, tested the estimate of \cref{lem:hit} numerically for single targets in dimensions up to $160$, ran the simulation in \cref{sec:num}, verified the citations and wrote the manuscript. A further Claude agent refereed the paper and re-derived all proofs of \crefrange{sec:hit}{sec:fine}.
+No proof assistant was used. The human author directed and authorized the release of this paper, stands behind every mathematical claim, citation and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem[A13]{Aidekon} E.~A\"{\i}d\'ekon, \emph{Convergence in law of the minimum of a branching random walk}, Ann.\ Probab.\ 41 (2013), no.~3A, 1362--1426. \url{https://doi.org/10.1214/12-aop750}; \url{https://arxiv.org/abs/1101.1810}.
+
+\bibitem[BMW16]{BMW} I.~Balelli, V.~Mili\v{s}i\'c and G.~Wainrib, \emph{Branching random walks on binary strings for evolutionary processes}, arXiv:1607.00927, 2016. \url{https://arxiv.org/abs/1607.00927}.
+
+\bibitem[BZ26a]{BZa} J.~Blanchet and Z.~Zhang, \emph{Viral quasispecies evolution as a branching random walk on the hypercube}, arXiv:2603.27140, 2026. \url{https://arxiv.org/abs/2603.27140}.
+
+\bibitem[BZ26b]{BZb} J.~Blanchet and Z.~Zhang, \emph{Quenched first-passage asymptotics for branching random walk on a Hamming cube}, arXiv:2610.06757, 2026. \url{https://arxiv.org/abs/2610.06757}.
+
+\bibitem[CKMR05]{CKMR} B.~Chauvin, T.~Klein, J.-F.~Marckert and A.~Rouault, \emph{Martingales and profile of binary search trees}, Electron.\ J.\ Probab.\ 10 (2005), 420--435. \url{https://doi.org/10.1214/ejp.v10-257}; \url{https://arxiv.org/abs/math/0410211}.
+
+\bibitem[CFP25]{CFP} C.~Cooper, A.~Frieze and W.~Pegden, \emph{Cover time of random subgraphs of the hypercube}, arXiv:2506.03375, 2025. \url{https://arxiv.org/abs/2506.03375}.
+
+\bibitem[FLM20]{FLM} V.~Falgas-Ravry, J.~Larsson and K.~Markstr\"om, \emph{Speed and concentration of the covering time for structured coupon collectors}, Adv.\ in Appl.\ Probab.\ 52 (2020), no.~2, 433--462. \url{https://doi.org/10.1017/apr.2020.5}; \url{https://arxiv.org/abs/1601.04455}.
+
+\bibitem[FP93]{FP} J.~A.~Fill and R.~Pemantle, \emph{Percolation, first-passage percolation, and covering times for Richardson's model on the $n$-cube}, Ann.\ Appl.\ Probab.\ 3 (1993), no.~2, 593--629. \url{https://doi.org/10.1214/aoap/1177005440}; \url{https://arxiv.org/abs/math/0404015}.
+
+\bibitem[KS22]{KS} N.~Kistler and A.~Schertzer, \emph{Undirected polymers in random environment: path properties in the mean field limit}, ALEA Lat.\ Am.\ J.\ Probab.\ Math.\ Stat.\ 19 (2022), no.~2, 1547--1628. \url{https://doi.org/10.30757/ALEA.v19-61}; \url{https://arxiv.org/abs/2012.04076}.
+
+\bibitem[KSS20]{KSS} N.~Kistler, A.~Schertzer and M.~A.~Schmidt, \emph{Oriented first passage percolation in the mean field limit, 2. The extremal process}, Ann.\ Appl.\ Probab.\ 30 (2020), no.~2, 788--811. \url{https://doi.org/10.1214/19-AAP1515}; \url{https://arxiv.org/abs/1808.04598}.
+
+\bibitem[Mar16]{Martinsson} A.~Martinsson, \emph{Unoriented first-passage percolation on the $n$-cube}, Ann.\ Appl.\ Probab.\ 26 (2016), no.~5, 2597--2625. \url{https://doi.org/10.1214/15-AAP1155}; \url{https://arxiv.org/abs/1402.2928}.
+
+\bibitem[Mat89]{Matthews} P.~Matthews, \emph{Some sample path properties of a random walk on the cube}, J.~Theoret.\ Probab.\ 2 (1989), no.~1, 129--146. \url{https://doi.org/10.1007/BF01048275}.
+
+\bibitem[Rob22]{Roberts} M.~I.~Roberts, \emph{Cover time for branching random walks on regular trees}, J.~Appl.\ Probab.\ 59 (2022), no.~1, 256--277. \url{https://doi.org/10.1017/jpr.2021.46}; \url{https://arxiv.org/abs/1901.04906}.
+
+\bibitem[Zha26]{Zhang} Z.~Zhang, \emph{Precise cover times for branching random walks on Hamming graphs: logarithmic and iterated logarithmic corrections}, arXiv:2607.23791v2, 2026. \url{https://arxiv.org/abs/2607.23791v2}.
+
+\bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: description of the method}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem[MB2]{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, November 2026. \url{https://doi.org/10.5281/zenodo.24156239}; repository \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}.
+
+\bibitem[BF]{BrainFramework} Y.~Shmalo, \emph{Brain Framework: description of the method}, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\label{sec:notation}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.385\textwidth} >{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} @{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+$d$, $\{0,1\}^d$, $\dist$ & Dimension, vertex set of the hypercube, Hamming distance & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:cube]{p.~\pageref*{nt:cube}}} \\
+$T_d$ & First time every vertex is occupied & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:Td]{p.~\pageref*{nt:Td}}} \\
+$R, \theta, H$ & $\sqrt2$, the leading constant $\log(1+\sqrt2)$, and the maximum of $j/R^j$ & \mbox{\cref{sec:intro}} & (\ref*{eq:const}), \mbox{\hyperref[eq:const]{p.~\pageref*{eq:const}}} \\
+$\V_s$, $\dist_{\rm tree}$ & Particles present at rescaled time $s$, number of edges between two particles in the tree & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:tree]{p.~\pageref*{nt:tree}}} \\
+$s$ & Rescaled time, $d$ times the physical time & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:tree]{p.~\pageref*{nt:tree}}} \\
+$B(a), B, a_*$ & Limiting weight of the antipode of particle $a$, its minimum, the minimizing particle & \mbox{\cref{sec:intro}} & (\ref*{eq:Ba}), \mbox{\hyperref[eq:Ba]{p.~\pageref*{eq:Ba}}} \\
+$X$ & Limit variable $R^{-1}\log(H/B)$ & \mbox{\cref{sec:intro}} & (\ref*{eq:law}), \mbox{\hyperref[eq:law]{p.~\pageref*{eq:law}}} \\
+$Y_d$ & Centered and scaled cover time & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:Yd]{p.~\pageref*{nt:Yd}}} \\
+$c_d, c_\infty$ & Constants of the right tail, $\E\ee^{V_d}$ and $\E\ee^{V_\infty}$ & \mbox{\cref{sec:intro}} & Thm.~\ref*{thm:tails}, \mbox{\hyperref[thm:tails]{p.~\pageref*{thm:tails}}} \\
+$u$ & Level in the tail bounds & \mbox{\cref{sec:intro}} & Thm.~\ref*{thm:tails}, \mbox{\hyperref[thm:tails]{p.~\pageref*{thm:tails}}} \\
+$\nu$ & Exponent of the exponential moments of $|Y_d|$ & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:nu]{p.~\pageref*{nt:nu}}} \\
+$C, c$ & Positive constants, values may change from line to line & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:C]{p.~\pageref*{nt:C}}} \\
+$G$ & Standard Gumbel variable & \mbox{\cref{sec:intro}} & Thm.~\ref*{thm:fine}, \mbox{\hyperref[thm:fine]{p.~\pageref*{thm:fine}}} \\
+$t, j$ & Physical time, distance of a vertex from the antipode of the origin & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:time]{p.~\pageref*{nt:time}}} \\
+$A, P_t$ & Adjacency matrix of the cube and $\exp(tA)$ & \mbox{\cref{sec:hit}} & Sec.~2, \mbox{\hyperref[nt:P]{p.~\pageref*{nt:P}}} \\
+$Z_t(y), \Prob_o, \E_o$ & Number of particles at $y$ at time $t$; probability and expectation with initial particle at $o$ & \mbox{\cref{sec:hit}} & Sec.~2, \mbox{\hyperref[nt:Z]{p.~\pageref*{nt:Z}}} \\
+$m_y, h$ & Expected number of particles at $y$, distance between $o$ and $y$ & \mbox{\cref{sec:hit}} & (\ref*{eq:mean}), \mbox{\hyperref[eq:mean]{p.~\pageref*{eq:mean}}} \\
+$n$ & Population size in the birth rate $dn$ & \mbox{\cref{sec:hit}} & Sec.~2, \mbox{\hyperref[nt:npop]{p.~\pageref*{nt:npop}}} \\
+$D, m, p$ & Set of one or two targets, expected number of particles in it, probability that it is hit & \mbox{\cref{sec:hit}} & Lem.~\ref*{lem:hit}, \mbox{\hyperref[lem:hit]{p.~\pageref*{lem:hit}}} \\
+$b, q_u, f_u$ & Marking probability, probability of a marked particle in $D$, mean function & \mbox{\cref{sec:hit}} & (\ref*{eq:duhamel}), \mbox{\hyperref[eq:duhamel]{p.~\pageref*{eq:duhamel}}} \\
+$\one_D$ & Indicator function of $D$; $\one$ with an event as index is the indicator of the event & \mbox{\cref{sec:hit}} & Sec.~2, \mbox{\hyperref[nt:one]{p.~\pageref*{nt:one}}} \\
+$f_{u,y}, K_{yz}, F_\pm, G_0$ & Mean function of one target, two-point function and its coordinate factors & \mbox{\cref{sec:hit}} & Sec.~2, \mbox{\hyperref[nt:K]{p.~\pageref*{nt:K}}} \\
+$\alpha_1, \alpha_2, w$ & Positive coefficients of a sum of two exponentials, share of the first term in the sum & \mbox{\cref{sec:hit}} & Sec.~2, \mbox{\hyperref[nt:alw]{p.~\pageref*{nt:alw}}} \\
+$\gamma$ & Convexity constant of the two-point function & \mbox{\cref{sec:hit}} & Sec.~2, \mbox{\hyperref[nt:gam]{p.~\pageref*{nt:gam}}} \\
+$\alpha$ & Decay rate $2\gamma/5$ & \mbox{\cref{sec:hit}} & (\ref*{eq:chord}), \mbox{\hyperref[eq:chord]{p.~\pageref*{eq:chord}}} \\
+$[d], \B_s, \B$ & Coordinate labels, births up to time $s$, all births & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:BT]{p.~\pageref*{nt:BT}}} \\
+$P(v), l_v$ & Births on the ancestral path of $v$, generation of $v$ & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:path]{p.~\pageref*{nt:path}}} \\
+$W_s(I), W_s$ & Weight of the population with the births in $I$ penalized, and without penalty & \mbox{\cref{sec:tree}} & (\ref*{eq:WI}), \mbox{\hyperref[eq:WI]{p.~\pageref*{eq:WI}}} \\
+$W(I), W$ & Limits of $W_s(I)$ and $W_s$ & \mbox{\cref{sec:tree}} & Lem.~\ref*{lem:tree}, \mbox{\hyperref[lem:tree]{p.~\pageref*{lem:tree}}} \\
+$r$ & Weight per generation in the mean over the tree & \mbox{\cref{sec:tree}} & (\ref*{eq:gen}), \mbox{\hyperref[eq:gen]{p.~\pageref*{eq:gen}}} \\
+$L, w_v(L,s), w_v(L)$ & Fixed cut time (also in \cref{sec:proof}), contribution of the family of $v$, its limit & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:fam]{p.~\pageref*{nt:fam}}} \\
+$\xi, W', W''$ & Rescaled time of the first birth, limits for the parent and the first child & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:xi]{p.~\pageref*{nt:xi}}} \\
+$W^{(v)}$ & Copy of $W$ that belongs to the family of $v\in\V_L$ & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:Wv]{p.~\pageref*{nt:Wv}}} \\
+$\Delta_s, \Delta_*$ & Smallest contribution of the first four root subtrees, its limit & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:Delta]{p.~\pageref*{nt:Delta}}} \\
+$k, \sigma$ & Size of the set $I$ and birth time of a child of the root, in the proof of \cref{lem:tree} & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:Delta]{p.~\pageref*{nt:Delta}}} \\
+$I, J$ & Finite set of births and its part $I\cap\B_L$ & \mbox{\cref{sec:tree}} & (\ref*{eq:late}), \mbox{\hyperref[eq:late]{p.~\pageref*{eq:late}}} \\
+$\Phi_s(I), \Phi(I), \widehat B_s$ & $R^{|I|}W_s(I)$, $R^{|I|}W(I)$, minimum at time $s$ & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:Phi]{p.~\pageref*{nt:Phi}}} \\
+$I_*, \rho$ & Unique minimizing set of births, gap to the other sets & \mbox{\cref{sec:tree}} & Lem.~\ref*{lem:path}, \mbox{\hyperref[lem:path]{p.~\pageref*{lem:path}}} \\
+$k_1$ & Bound for the size of the sets that compete for the minimum & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:k1]{p.~\pageref*{nt:k1}}} \\
+$\beta$ & Decay exponent $2R-R^2$ & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:beta]{p.~\pageref*{nt:beta}}} \\
+$i$ & First birth, in \cref{rem:first} & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:i]{p.~\pageref*{nt:i}}} \\
+$a_0, a_1, a_2$ & Consecutive particles on a path in the tree & \mbox{\cref{sec:tree}} & Rem.~\ref*{rem:descent}, \mbox{\hyperref[rem:descent]{p.~\pageref*{rem:descent}}} \\
+$D(c)$ & Limiting weight of $c$ and its descendants & \mbox{\cref{sec:tree}} & (\ref*{eq:rec}), \mbox{\hyperref[eq:rec]{p.~\pageref*{eq:rec}}} \\
+$\widetilde B$ & Minimum for the tree restarted at the first birth & \mbox{\cref{sec:tree}} & Sec.~3, \mbox{\hyperref[nt:Btil]{p.~\pageref*{nt:Btil}}} \\
+$t_d(x), s, k_0$ & Test time with shift $x$, cut time $\frac15\log d$, level bound & \mbox{\cref{sec:vac}} & Sec.~4, \mbox{\hyperref[nt:td]{p.~\pageref*{nt:td}}} \\
+$\F_s$ & $\sigma$-field of the labelled tree up to time $s$ & \mbox{\cref{sec:vac}} & Sec.~4, \mbox{\hyperref[nt:Fs]{p.~\pageref*{nt:Fs}}} \\
+regular & History with distinct labels and generations at most $3s$ & \mbox{\cref{sec:vac}} & Sec.~4, \mbox{\hyperref[nt:good]{p.~\pageref*{nt:good}}} \\
+$S, k, I_s(S)$ & Target given by its zero coordinates, their number, births with labels in $S$ & \mbox{\cref{sec:vac}} & Sec.~4, \mbox{\hyperref[nt:S]{p.~\pageref*{nt:S}}} \\
+$m_v(S), M_s(S)$ & Conditional mean number at $S$ from the family of $v$, total mean & \mbox{\cref{sec:vac}} & Sec.~4, \mbox{\hyperref[nt:mv]{p.~\pageref*{nt:mv}}} \\
+$h_v(S)$ & Number of coordinates in which $v$ agrees with $S$ & \mbox{\cref{sec:vac}} & (\ref*{eq:match}), \mbox{\hyperref[eq:match]{p.~\pageref*{eq:match}}} \\
+$r, h$ & Rescaled cut time, equal to $2\log d$ at the end of the proof of \cref{lem:outside}, and number of agreeing coordinates & \mbox{\cref{sec:vac}} & (\ref*{eq:taylor}), \mbox{\hyperref[eq:taylor]{p.~\pageref*{eq:taylor}}} \\
+$O_x$ & Order bound with a constant that depends on $x$; $C_x$ is such a constant & \mbox{\cref{sec:vac}} & (\ref*{eq:taylor}), \mbox{\hyperref[eq:taylor]{p.~\pageref*{eq:taylor}}} \\
+$Q_s(S)$ & Conditional probability that $S$ is vacant & \mbox{\cref{sec:vac}} & Sec.~4, \mbox{\hyperref[nt:Q]{p.~\pageref*{nt:Q}}} \\
+$K$ & Bound for the number of zeros of a target & \mbox{\cref{sec:vac}} & Sec.~4, \mbox{\hyperref[nt:KK]{p.~\pageref*{nt:KK}}} \\
+$\delta$ & Lower bound for $\Delta_s$ on the histories considered & \mbox{\cref{sec:proof}} & Sec.~5, \mbox{\hyperref[nt:del]{p.~\pageref*{nt:del}}} \\
+$\mu_v$ & Lower bound for $m_v(S)$ when $k_0<k<20\log d$ & \mbox{\cref{sec:proof}} & Sec.~5, \mbox{\hyperref[nt:mu]{p.~\pageref*{nt:mu}}} \\
+$B_L, B_{L,s}$ & Minimum over sets of births before $L$, in the limit and at time $s$ & \mbox{\cref{sec:proof}} & Sec.~5, \mbox{\hyperref[nt:BL]{p.~\pageref*{nt:BL}}} \\
+$\eta$ & Tolerance in the threshold $H$ & \mbox{\cref{sec:proof}} & Sec.~5, \mbox{\hyperref[nt:eta]{p.~\pageref*{nt:eta}}} \\
+$n$ & Bound for $|\B_L|$, in the lower bound also for $W_s$ & \mbox{\cref{sec:proof}} & Sec.~5, \mbox{\hyperref[nt:n]{p.~\pageref*{nt:n}}} \\
+$J, j$ & Births before $L$ with labels in $S$, number of the other zeros of $S$ & \mbox{\cref{sec:proof}} & Sec.~5, \mbox{\hyperref[nt:J]{p.~\pageref*{nt:J}}} \\
+$N$ & Number of vacant targets in the second-moment argument & \mbox{\cref{sec:proof}} & Sec.~5, \mbox{\hyperref[nt:N]{p.~\pageref*{nt:N}}} \\
+$V_d, V_\infty$ & $Y_d-\xi$ and $X-\xi$ & \mbox{\cref{sec:tails}} & Sec.~6, \mbox{\hyperref[nt:Vd]{p.~\pageref*{nt:Vd}}} \\
+$x_0, q, v$ & Level and bound with $\Prob(Y_d>x_0)\le q<1$, rescaled time after which new families are used & \mbox{\cref{sec:tails}} & Sec.~6, \mbox{\hyperref[nt:x0]{p.~\pageref*{nt:x0}}} \\
+$g_d, g_\infty$ & Densities of $Y_d$ and $X$ & \mbox{\cref{sec:tails}} & Sec.~6, \mbox{\hyperref[nt:fd]{p.~\pageref*{nt:fd}}} \\
+$\lambda, \kappa, \delta_0$ & Exponents in the left tail bound & \mbox{\cref{sec:tails}} & Sec.~6, \mbox{\hyperref[nt:lam]{p.~\pageref*{nt:lam}}} \\
+$m_0, c'$ & Mean at the antipode of the origin, constant in its bound for $t<4/5$ & \mbox{\cref{sec:tails}} & Sec.~6, \mbox{\hyperref[nt:mzero]{p.~\pageref*{nt:mzero}}} \\
+$N_D$ & Number of particles at the antipode and one of its neighbors & \mbox{\cref{sec:tails}} & Sec.~6, \mbox{\hyperref[nt:ND]{p.~\pageref*{nt:ND}}} \\
+$\widehat X_s, x_d(z)$ & Shift computed at the cut, shift with fine parameter $z$ & \mbox{\cref{sec:fine}} & Sec.~7, \mbox{\hyperref[nt:Xhat]{p.~\pageref*{nt:Xhat}}} \\
+$U_d(z)$ & Number of vacant vertices at time $t_d(x_d(z))$ & \mbox{\cref{sec:fine}} & Sec.~7, \mbox{\hyperref[nt:U]{p.~\pageref*{nt:U}}} \\
+$S_i, \chi_i, p_i, c_{ij}$ & The $n$ listed targets, their vacancy indicators, conditional means and covariances & \mbox{\cref{sec:fine}} & Lem.~\ref*{lem:poisson}, \mbox{\hyperref[lem:poisson]{p.~\pageref*{lem:poisson}}} \\
+$\zeta$ & Argument of the generating function, $0\le\zeta\le1$ & \mbox{\cref{sec:fine}} & Sec.~7, \mbox{\hyperref[nt:zeta]{p.~\pageref*{nt:zeta}}} \\
+$F$ & Partial product $\prod_{j<i}(1-\zeta\chi_j)$ & \mbox{\cref{sec:fine}} & Sec.~7, \mbox{\hyperref[nt:F]{p.~\pageref*{nt:F}}} \\
+$L$ & Cut time $10\log\log d$ in the proof of \cref{thm:fine} & \mbox{\cref{sec:fine}} & Sec.~7, \mbox{\hyperref[nt:Lfine]{p.~\pageref*{nt:Lfine}}} \\
+$\epsilon$ & Bound for the limiting probability of the excluded histories & \mbox{\cref{sec:fine}} & Sec.~7, \mbox{\hyperref[nt:Lam]{p.~\pageref*{nt:Lam}}} \\
+$I_s^*, \Lambda, \rho_0$ & Minimizing set at time $s$, bound for $\widehat X_s$ and $W_s$, fixed gap & \mbox{\cref{sec:fine}} & Sec.~7, \mbox{\hyperref[nt:Lam]{p.~\pageref*{nt:Lam}}} \\
+critical, $n$ & Target with $J=I_s^*$ and $j=3$, number of these targets & \mbox{\cref{sec:fine}} & Sec.~7, \mbox{\hyperref[nt:crit]{p.~\pageref*{nt:crit}}} \\
+$\ell$ & Side length of the grid $\{0,1,\dots,\ell-1\}^d$ & \mbox{\hyperref[sec:open]{Open problems}} & Problem~2, \mbox{\hyperref[nt:ell]{p.~\pageref*{nt:ell}}} \\
+\end{longtable}
+\end{document}
